@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>解剖学的用語 クイズ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+
+  :root {
+    --bg: #f5f0e8;
+    --paper: #fffdf7;
+    --ink: #2a2118;
+    --red: #c0392b;
+    --red-light: #e74c3c;
+    --gold: #b8860b;
+    --gold-light: #d4a017;
+    --correct: #2e7d32;
+    --wrong: #c62828;
+    --shadow: rgba(42,33,24,0.15);
+    --border: #d4c9a8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 40px;
+    background-image: 
+      radial-gradient(ellipse at 20% 10%, rgba(184,134,11,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(192,57,43,0.06) 0%, transparent 50%);
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+    padding-top: 8px;
+  }
+
+  header h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.5rem;
+    color: var(--ink);
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+  }
+
+  header p {
+    font-size: 0.75rem;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    margin-top: 4px;
+  }
+
+  .divider {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 8px auto;
+  }
+
+  /* Score bar */
+  .scorebar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px var(--shadow);
+    width: 100%;
+    max-width: 440px;
+    font-size: 0.8rem;
+    color: var(--ink);
+  }
+
+  .scorebar span { font-weight: 700; }
+  .scorebar .sep { flex: 1; height: 1px; background: var(--border); }
+  .score-correct { color: var(--correct); }
+  .score-wrong { color: var(--wrong); }
+  .score-total { color: var(--gold); }
+
+  /* Mode selector */
+  .mode-selector {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .mode-btn {
+    flex: 1;
+    padding: 8px 4px;
+    border: 1.5px solid var(--border);
+    background: var(--paper);
+    border-radius: 8px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.72rem;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .mode-btn.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  /* Card */
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px 24px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 4px 20px var(--shadow);
+    position: relative;
+    min-height: 320px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 24px; right: 24px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+    border-radius: 2px 2px 0 0;
+  }
+
+  .question-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .question-num {
+    font-size: 0.65rem;
+    color: #999;
+    margin-bottom: 14px;
+  }
+
+  /* Mode A: 用語→意味 */
+  .term-display {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 2.2rem;
+    color: var(--red);
+    text-align: center;
+    margin: 10px 0 6px;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+  }
+
+  .term-reading {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+
+  .question-text {
+    font-size: 0.88rem;
+    color: var(--ink);
+    line-height: 1.7;
+    margin-bottom: 20px;
+    flex: 1;
+    text-align: center;
+    padding: 14px;
+    background: rgba(184,134,11,0.05);
+    border-radius: 8px;
+    border: 1px dashed var(--border);
+  }
+
+  /* Body part display */
+  .bodypart-display {
+    font-size: 0.9rem;
+    color: var(--ink);
+    text-align: center;
+    margin: 6px 0 16px;
+    line-height: 1.6;
+  }
+
+  .bodypart-tag {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--bg);
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.1rem;
+    padding: 6px 18px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    letter-spacing: 0.08em;
+  }
+
+  .combo-question {
+    font-size: 0.82rem;
+    color: var(--ink);
+    text-align: center;
+    background: rgba(192,57,43,0.05);
+    border: 1px dashed #e0a090;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 16px;
+    line-height: 1.6;
+    flex: 1;
+  }
+
+  /* Choices */
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: auto;
+  }
+
+  .choice-btn {
+    padding: 12px 8px;
+    background: var(--paper);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.78rem;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.18s;
+    text-align: center;
+    line-height: 1.45;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .choice-btn:active { transform: scale(0.97); }
+
+  .choice-btn:not(:disabled):hover {
+    background: rgba(184,134,11,0.08);
+    border-color: var(--gold);
+  }
+
+  .choice-btn.correct {
+    background: rgba(46,125,50,0.12);
+    border-color: var(--correct);
+    color: var(--correct);
+    font-weight: 700;
+  }
+
+  .choice-btn.wrong {
+    background: rgba(198,40,40,0.1);
+    border-color: var(--wrong);
+    color: var(--wrong);
+  }
+
+  .choice-btn:disabled { cursor: default; }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.correct-fb { background: rgba(46,125,50,0.1); color: var(--correct); border: 1px solid rgba(46,125,50,0.3); }
+  .feedback.wrong-fb { background: rgba(198,40,40,0.08); color: var(--wrong); border: 1px solid rgba(198,40,40,0.25); }
+
+  .feedback-icon { font-size: 1rem; margin-right: 4px; }
+
+  /* Next btn */
+  .next-btn {
+    display: none;
+    margin-top: 14px;
+    width: 100%;
+    padding: 13px;
+    background: var(--ink);
+    color: var(--bg);
+    border: none;
+    border-radius: 10px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .next-btn.show { display: block; }
+  .next-btn:hover { background: var(--gold); }
+
+  /* Result screen */
+  .result-screen {
+    display: none;
+    text-align: center;
+    padding: 10px 0;
+  }
+
+  .result-screen.show { display: block; }
+
+  .result-big {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 3.5rem;
+    color: var(--red);
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .result-label {
+    font-size: 0.75rem;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+    margin-bottom: 16px;
+  }
+
+  .result-comment {
+    font-size: 0.9rem;
+    color: var(--ink);
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+
+  .restart-btn {
+    padding: 13px 32px;
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .restart-btn:hover { background: var(--red-light); }
+
+  .progress-bar {
+    width: 100%;
+    max-width: 440px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .quiz-content { flex: 1; display: flex; flex-direction: column; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>解剖学的用語<br>クイズ</h1>
+  <div class="divider"></div>
+  <p>ANATOMY TERMINOLOGY</p>
+</header>
+
+<div class="scorebar">
+  <span>問題 <span id="qNum">1</span></span>
+  <div class="sep"></div>
+  <span class="score-correct">✓ <span id="sCorrect">0</span></span>
+  <span class="score-wrong">✗ <span id="sWrong">0</span></span>
+  <span class="score-total">計 <span id="sTotal">0</span></span>
+</div>
+
+<div class="mode-selector">
+  <button class="mode-btn active" onclick="setMode('termMeaning')" id="mode-termMeaning">用語→意味</button>
+  <button class="mode-btn" onclick="setMode('meaningTerm')" id="mode-meaningTerm">意味→用語</button>
+  <button class="mode-btn" onclick="setMode('combo')" id="mode-combo">部位＋用語</button>
+</div>
+
+<div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+<div class="card" id="mainCard">
+  <div class="quiz-content" id="quizContent">
+    <!-- dynamically rendered -->
+  </div>
+
+  <div class="feedback" id="feedback"></div>
+  <button class="next-btn" id="nextBtn" onclick="nextQuestion()">次の問題 →</button>
+</div>
+
+<script>
+// ===== DATA =====
+const terms = [
+  { term: "前方または腹側", reading: "ぜんぽう・ふくそく", meaning: "基準とする点よりも体の前側" },
+  { term: "後方または背側", reading: "こうほう・はいそく", meaning: "基準とする点よりも体の後側" },
+  { term: "上方または頭方", reading: "じょうほう・とうほう", meaning: "基準とする点よりも体の上側" },
+  { term: "下方または足方", reading: "かほう・そくほう", meaning: "基準とする点よりも体の下側" },
+  { term: "内側または内方", reading: "ないそく・ないほう", meaning: "正中線により近い側" },
+  { term: "外側または外方", reading: "がいそく・がいほう", meaning: "正中線から遠い側" },
+  { term: "近位", reading: "きんい", meaning: "基準とする点により近い側" },
+  { term: "遠位", reading: "えんい", meaning: "基準とする点からより遠い側" },
+  { term: "一側性・片側性", reading: "いっそくせい・へんそくせい", meaning: "体の片側のみ" },
+  { term: "浅層", reading: "せんそう", meaning: "表面の近く" },
+  { term: "深層", reading: "しんそう", meaning: "表面からより内側" },
+  { term: "頭方", reading: "とうほう", meaning: "体の頭部に向かう位置" },
+  { term: "足方", reading: "そくほう", meaning: "体の下部に向かう位置" },
+  { term: "仰臥位", reading: "ぎょうがい", meaning: "背中を下にして寝た、仰向けの姿勢" },
+  { term: "側臥位", reading: "そくがい", meaning: "体の側面を下にして寝た、横向きの姿勢" },
+  { term: "腹臥位（伏）", reading: "ふくがい", meaning: "腹部を下にして寝た、うつ伏せの姿勢" },
+];
+
+const bodyParts = [
+  { part: "頭部", reading: "とうぶ", region: "head", anteriorPart: "顔面", posteriorPart: "後頭部" },
+  { part: "顔面", reading: "がんめん", region: "head" },
+  { part: "後頭部", reading: "こうとうぶ", region: "head" },
+  { part: "頸部（首）", reading: "けいぶ", region: "neck", anteriorPart: "前頸部", posteriorPart: "後頸部" },
+  { part: "前頸部", reading: "ぜんけいぶ", region: "neck" },
+  { part: "後頸部", reading: "こうけいぶ", region: "neck" },
+  { part: "胸部", reading: "きょうぶ", region: "trunk" },
+  { part: "腹部", reading: "ふくぶ", region: "trunk" },
+  { part: "背部", reading: "はいぶ", region: "trunk" },
+  { part: "腰部", reading: "ようぶ", region: "trunk" },
+  { part: "臀部", reading: "でんぶ", region: "trunk" },
+  { part: "会陰部", reading: "えいんぶ", region: "trunk" },
+  { part: "上肢", reading: "じょうし", region: "upper" },
+  { part: "肩部", reading: "けんぶ", region: "upper" },
+  { part: "腋窩", reading: "えきか", region: "upper" },
+  { part: "上腕", reading: "じょうわん", region: "upper", anteriorPart: "上腕前面", posteriorPart: "上腕後面" },
+  { part: "肘（肘窩）", reading: "ちゅう・ちゅうか", region: "upper" },
+  { part: "前腕", reading: "ぜんわん", region: "upper", anteriorPart: "前腕前面（掌側）", posteriorPart: "前腕後面（背側）" },
+  { part: "手関節", reading: "しゅかんせつ", region: "upper" },
+  { part: "手掌（てのひら）", reading: "しゅしょう", region: "upper" },
+  { part: "手背", reading: "しゅはい", region: "upper" },
+  { part: "指（手指）", reading: "し・しゅし", region: "upper" },
+  { part: "母指（親指）", reading: "ぼし", region: "upper" },
+  { part: "小指", reading: "しょうし", region: "upper" },
+  { part: "下肢", reading: "かし", region: "lower" },
+  { part: "大腿（太もも）", reading: "だいたい", region: "lower", anteriorPart: "大腿前面", posteriorPart: "大腿後面" },
+  { part: "膝部（膝蓋）", reading: "しつぶ・しつがい", region: "lower" },
+  { part: "膝窩", reading: "しつか", region: "lower" },
+  { part: "下腿（すね・ふくらはぎ）", reading: "かたい", region: "lower", anteriorPart: "下腿前面", posteriorPart: "下腿後面" },
+  { part: "足関節（足首）", reading: "そくかんせつ", region: "lower" },
+  { part: "内果（内くるぶし）", reading: "ないか", region: "lower" },
+  { part: "外果（外くるぶし）", reading: "がいか", region: "lower" },
+  { part: "足背", reading: "そくはい", region: "lower" },
+  { part: "足底（足裏）", reading: "そくてい", region: "lower" },
+  { part: "足趾（足の指）", reading: "そくし", region: "lower" },
+  { part: "母趾（足の親指）", reading: "ぼし", region: "lower" },
+];
+
+const directionDescriptions = {
+  "anterior": { term: "前方（腹側）", desc: "より前（腹）側" },
+  "posterior": { term: "後方（背側）", desc: "より後ろ（背）側" },
+  "superior": { term: "上方（頭方）", desc: "より上（頭）側" },
+  "inferior": { term: "下方（足方）", desc: "より下（足）側" },
+  "medial": { term: "内側（内方）", desc: "正中線に近い側" },
+  "lateral": { term: "外側（外方）", desc: "正中線から遠い側" },
+  "proximal": { term: "近位", desc: "体の中心・起始部に近い側" },
+  "distal": { term: "遠位", desc: "体の中心・起始部から遠い側" },
+  "superficial": { term: "浅層", desc: "体表に近い" },
+  "deep": { term: "深層", desc: "体表から深い" },
+};
+
+// Combo questions: given body part + direction description → choose term
+const comboQuestions = [
+  { q: "腋窩（えきか）は、肩部よりも___にある。", correctDir: "inferior", relPart: "肩部" },
+  { q: "手背（しゅはい）は、手掌（てのひら）の___面である。", correctDir: "posterior", relPart: "手掌" },
+  { q: "内果（ないか・内くるぶし）は、外果より___にある。", correctDir: "medial", relPart: "外果" },
+  { q: "外果（がいか・外くるぶし）は、内果より___にある。", correctDir: "lateral", relPart: "内果" },
+  { q: "前腕は、上腕よりも___（体幹から遠い）にある。", correctDir: "distal", relPart: "上腕" },
+  { q: "上腕は、前腕よりも___（体幹に近い）にある。", correctDir: "proximal", relPart: "前腕" },
+  { q: "足背（そくはい）は、足底の___面である。", correctDir: "anterior", relPart: "足底" },
+  { q: "膝窩（しつか・ひかがみ）は、膝蓋骨の___にある。", correctDir: "posterior", relPart: "膝蓋骨" },
+  { q: "腹部は、背部よりも___にある。", correctDir: "anterior", relPart: "背部" },
+  { q: "背部は、腹部よりも___にある。", correctDir: "posterior", relPart: "腹部" },
+  { q: "皮膚は、筋肉より___にある。", correctDir: "superficial", relPart: "筋肉" },
+  { q: "骨は、皮膚より___にある。", correctDir: "deep", relPart: "皮膚" },
+  { q: "母指（ぼし）は、小指より___にある（解剖学的肢位）。", correctDir: "lateral", relPart: "小指" },
+  { q: "脊柱は体の___（正中付近）を走る。", correctDir: "medial", relPart: "体幹外側" },
+  { q: "大腿は、下腿よりも___（骨盤に近い）にある。", correctDir: "proximal", relPart: "下腿" },
+  { q: "下腿は、大腿よりも___（骨盤から遠い）にある。", correctDir: "distal", relPart: "大腿" },
+  { q: "頸部は、頭部の___にある。", correctDir: "inferior", relPart: "頭部" },
+  { q: "腰部は、胸部の___にある。", correctDir: "inferior", relPart: "胸部" },
+  { q: "胸部は、腰部の___にある。", correctDir: "superior", relPart: "腰部" },
+  { q: "前頸部は、後頸部の___（腹側）にある。", correctDir: "anterior", relPart: "後頸部" },
+];
+
+// ===== STATE =====
+let mode = 'termMeaning';
+let currentQuestion = null;
+let answered = false;
+let score = { correct: 0, wrong: 0, total: 0 };
+let questionIndex = 0;
+let questionQueue = [];
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('mode-' + m).classList.add('active');
+  resetQuiz();
+}
+
+function resetQuiz() {
+  score = { correct: 0, wrong: 0, total: 0 };
+  questionIndex = 0;
+  updateScoreBar();
+  buildQueue();
+  renderQuestion();
+}
+
+function buildQueue() {
+  if (mode === 'termMeaning' || mode === 'meaningTerm') {
+    questionQueue = shuffle([...terms]);
+  } else {
+    questionQueue = shuffle([...comboQuestions]);
+  }
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function getChoices(correct, pool, keyFn, count = 4) {
+  const wrong = shuffle(pool.filter(x => keyFn(x) !== keyFn(correct))).slice(0, count - 1);
+  return shuffle([correct, ...wrong]);
+}
+
+function renderQuestion() {
+  answered = false;
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').innerHTML = '';
+  document.getElementById('nextBtn').className = 'next-btn';
+
+  const total = questionQueue.length;
+  const idx = questionIndex % total;
+  currentQuestion = questionQueue[idx];
+
+  document.getElementById('qNum').textContent = questionIndex + 1;
+  document.getElementById('progressFill').style.width = ((questionIndex % total) / total * 100) + '%';
+
+  const content = document.getElementById('quizContent');
+
+  if (mode === 'termMeaning') {
+    const choices = getChoices(currentQuestion, terms, x => x.meaning);
+    content.innerHTML = `
+      <div class="question-label">この用語の意味は？</div>
+      <div class="term-display">${currentQuestion.term}</div>
+      <div class="term-reading">（${currentQuestion.reading}）</div>
+      <div class="choices">
+        ${choices.map(c => `<button class="choice-btn" onclick="answer(this, ${c.meaning === currentQuestion.meaning}, '${escapeQ(currentQuestion.meaning)}')">${c.meaning}</button>`).join('')}
+      </div>
+    `;
+  } else if (mode === 'meaningTerm') {
+    const choices = getChoices(currentQuestion, terms, x => x.term);
+    content.innerHTML = `
+      <div class="question-label">この説明に当てはまる用語は？</div>
+      <div class="question-text">${currentQuestion.meaning}</div>
+      <div class="choices">
+        ${choices.map(c => `<button class="choice-btn" onclick="answer(this, ${c.term === currentQuestion.term}, '${escapeQ(currentQuestion.term)}（${currentQuestion.reading}）')">${c.term}</button>`).join('')}
+      </div>
+    `;
+  } else {
+    // combo
+    const q = currentQuestion;
+    const correctKey = q.correctDir;
+    const dirKeys = Object.keys(directionDescriptions);
+    const wrongKeys = shuffle(dirKeys.filter(k => k !== correctKey)).slice(0, 3);
+    const choiceKeys = shuffle([correctKey, ...wrongKeys]);
+    content.innerHTML = `
+      <div class="question-label">正しい解剖学的用語を選んでください</div>
+      <div class="combo-question">${q.q}</div>
+      <div class="choices">
+        ${choiceKeys.map(k => `<button class="choice-btn" onclick="answerCombo(this, ${k === correctKey}, '${escapeQ(directionDescriptions[correctKey].term)}')">${directionDescriptions[k].term}</button>`).join('')}
+      </div>
+    `;
+  }
+}
+
+function escapeQ(s) {
+  return s.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+function answer(btn, isCorrect, correctText) {
+  if (answered) return;
+  answered = true;
+  score.total++;
+
+  const allBtns = btn.parentElement.querySelectorAll('.choice-btn');
+  allBtns.forEach(b => { b.disabled = true; });
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    score.correct++;
+    showFeedback(true, '正解！ ✓');
+  } else {
+    btn.classList.add('wrong');
+    score.wrong++;
+    // mark correct
+    allBtns.forEach(b => { if (b.textContent.trim() === correctText.trim()) b.classList.add('correct'); });
+    showFeedback(false, `不正解。正解：${correctText}`);
+  }
+  updateScoreBar();
+  document.getElementById('nextBtn').classList.add('show');
+}
+
+function answerCombo(btn, isCorrect, correctText) {
+  answer(btn, isCorrect, correctText);
+}
+
+function showFeedback(correct, text) {
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback show ' + (correct ? 'correct-fb' : 'wrong-fb');
+  fb.innerHTML = `<span class="feedback-icon">${correct ? '⭕' : '❌'}</span>${text}`;
+}
+
+function nextQuestion() {
+  questionIndex++;
+  renderQuestion();
+}
+
+function updateScoreBar() {
+  document.getElementById('sCorrect').textContent = score.correct;
+  document.getElementById('sWrong').textContent = score.wrong;
+  document.getElementById('sTotal').textContent = score.total;
+}
+
+// Init
+buildQueue();
+renderQuestion();
+</script>
+</body>
+</html>
